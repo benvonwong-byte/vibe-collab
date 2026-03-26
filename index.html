@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Vibe Coding Working Group — Idea Generator</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --bg: #0a0a0f;
+    --surface: #14141f;
+    --border: #2a2a3a;
+    --accent1: #6c5ce7;
+    --accent2: #00cec9;
+    --accent3: #fd79a8;
+    --accent4: #fdcb6e;
+    --accent5: #55efc4;
+    --text: #e0e0e8;
+    --dim: #888;
+  }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background */
+  body::before {
+    content: '';
+    position: fixed;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background: radial-gradient(ellipse at 20% 50%, rgba(108,92,231,0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 20%, rgba(0,206,201,0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 80%, rgba(253,121,168,0.05) 0%, transparent 50%);
+    animation: drift 20s ease-in-out infinite;
+    z-index: -1;
+  }
+  @keyframes drift {
+    0%, 100% { transform: translate(0, 0) rotate(0deg); }
+    33% { transform: translate(2%, -1%) rotate(1deg); }
+    66% { transform: translate(-1%, 2%) rotate(-1deg); }
+  }
+
+  header {
+    text-align: center;
+    padding: 2.5rem 1rem 1rem;
+  }
+  header h1 {
+    font-size: 2rem;
+    font-weight: 900;
+    background: linear-gradient(135deg, var(--accent1), var(--accent2), var(--accent3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: -0.5px;
+  }
+  header p { color: var(--dim); margin-top: 0.4rem; font-size: 0.9rem; }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 1.5rem;
+    max-width: 1400px;
+    margin: 1.5rem auto;
+    padding: 0 1.5rem 3rem;
+  }
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+
+  /* Controls Panel */
+  .controls {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    position: sticky;
+    top: 1rem;
+    max-height: calc(100vh - 2rem);
+    overflow-y: auto;
+  }
+  .controls h2 {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--dim);
+    margin-bottom: 1.2rem;
+  }
+
+  .slider-group { margin-bottom: 1.2rem; }
+  .slider-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+  }
+  .slider-label .val {
+    font-weight: 400;
+    color: var(--accent2);
+    min-width: 2ch;
+    text-align: right;
+  }
+  .slider-sub { font-size: 0.7rem; color: var(--dim); margin-bottom: 0.3rem; }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    width: 100%;
+    height: 6px;
+    border-radius: 3px;
+    background: var(--border);
+    outline: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    background: var(--accent1);
+    cursor: pointer;
+    box-shadow: 0 0 10px rgba(108,92,231,0.5);
+    transition: transform 0.15s;
+  }
+  input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+
+  .toggle-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.2rem;
+  }
+  .toggle-btn {
+    padding: 0.35rem 0.7rem;
+    font-size: 0.75rem;
+    font-family: inherit;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .toggle-btn.active {
+    background: var(--accent1);
+    border-color: var(--accent1);
+    color: #fff;
+    box-shadow: 0 0 12px rgba(108,92,231,0.3);
+  }
+
+  .btn-row { display: flex; gap: 0.6rem; margin-top: 1.5rem; flex-wrap: wrap; }
+  .btn {
+    flex: 1;
+    min-width: 120px;
+    padding: 0.7rem 1rem;
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 0.85rem;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-generate {
+    background: linear-gradient(135deg, var(--accent1), var(--accent3));
+    color: #fff;
+  }
+  .btn-generate:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(108,92,231,0.4); }
+  .btn-random {
+    background: linear-gradient(135deg, var(--accent2), var(--accent5));
+    color: #000;
+  }
+  .btn-random:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,206,201,0.4); }
+  .btn-clear {
+    background: var(--border);
+    color: var(--text);
+    flex: 0;
+    min-width: 80px;
+  }
+
+  /* Radar / Visual */
+  .radar-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1rem;
+    margin-bottom: 1.2rem;
+    display: flex;
+    justify-content: center;
+  }
+  canvas#radar { width: 100%; max-width: 300px; aspect-ratio: 1; }
+
+  /* Cards Area */
+  .cards-area { min-height: 300px; }
+  .cards-area h2 {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--dim);
+    margin-bottom: 1rem;
+  }
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.2rem;
+    animation: cardIn 0.4s ease-out both;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .card:hover { transform: translateY(-4px); box-shadow: 0 8px 30px rgba(0,0,0,0.3); }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    border-radius: 14px 14px 0 0;
+  }
+  .card[data-color="purple"]::before { background: linear-gradient(90deg, var(--accent1), var(--accent3)); }
+  .card[data-color="teal"]::before { background: linear-gradient(90deg, var(--accent2), var(--accent5)); }
+  .card[data-color="pink"]::before { background: linear-gradient(90deg, var(--accent3), var(--accent4)); }
+  .card[data-color="gold"]::before { background: linear-gradient(90deg, var(--accent4), var(--accent2)); }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(20px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .card-tag {
+    display: inline-block;
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 0.2rem 0.5rem;
+    border-radius: 5px;
+    margin-bottom: 0.6rem;
+  }
+  .card[data-color="purple"] .card-tag { background: rgba(108,92,231,0.2); color: var(--accent1); }
+  .card[data-color="teal"] .card-tag { background: rgba(0,206,201,0.2); color: var(--accent2); }
+  .card[data-color="pink"] .card-tag { background: rgba(253,121,168,0.2); color: var(--accent3); }
+  .card[data-color="gold"] .card-tag { background: rgba(253,203,110,0.2); color: var(--accent4); }
+
+  .card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.4rem; line-height: 1.3; }
+  .card p { font-size: 0.82rem; color: var(--dim); line-height: 1.5; margin-bottom: 0.7rem; }
+
+  .card-meta {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+  .card-meta span {
+    font-size: 0.65rem;
+    padding: 0.15rem 0.45rem;
+    border-radius: 4px;
+    background: rgba(255,255,255,0.05);
+    color: var(--dim);
+  }
+
+  .card .dismiss {
+    position: absolute;
+    top: 0.6rem; right: 0.6rem;
+    background: none; border: none;
+    color: var(--dim);
+    cursor: pointer;
+    font-size: 1rem;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .card:hover .dismiss { opacity: 1; }
+
+  .empty-state {
+    text-align: center;
+    padding: 4rem 2rem;
+    color: var(--dim);
+  }
+  .empty-state .icon { font-size: 3rem; margin-bottom: 1rem; opacity: 0.3; }
+  .empty-state p { font-size: 0.9rem; }
+
+  .counter { font-size: 0.75rem; color: var(--dim); margin-bottom: 0.8rem; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Vibe Coding Working Group</h1>
+  <p>Collaboration Idea Generator</p>
+</header>
+
+<div class="layout">
+  <aside class="controls">
+    <h2>Dimensions</h2>
+
+    <div class="slider-group">
+      <div class="slider-label"><span>In-Person Intensity</span><span class="val" id="v-inperson">5</span></div>
+      <div class="slider-sub">Hackathons, retreats, co-working sessions</div>
+      <input type="range" min="0" max="10" value="5" id="s-inperson">
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-label"><span>Digital Collaboration</span><span class="val" id="v-digital">5</span></div>
+      <div class="slider-sub">Async tools, live coding, virtual spaces</div>
+      <input type="range" min="0" max="10" value="5" id="s-digital">
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-label"><span>Semantic Depth</span><span class="val" id="v-semantic">5</span></div>
+      <div class="slider-sub">Shared language, ontologies, meaning-making</div>
+      <input type="range" min="0" max="10" value="5" id="s-semantic">
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-label"><span>Shared Values Alignment</span><span class="val" id="v-values">5</span></div>
+      <div class="slider-sub">Ethics, open source, sustainability, craft</div>
+      <input type="range" min="0" max="10" value="5" id="s-values">
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-label"><span>Creative Chaos</span><span class="val" id="v-chaos">5</span></div>
+      <div class="slider-sub">Randomness, emergence, happy accidents</div>
+      <input type="range" min="0" max="10" value="5" id="s-chaos">
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-label"><span>Structure Level</span><span class="val" id="v-structure">5</span></div>
+      <div class="slider-sub">Rituals, cadence, roles, frameworks</div>
+      <input type="range" min="0" max="10" value="5" id="s-structure">
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-label"><span>Group Size</span><span class="val" id="v-size">5</span></div>
+      <div class="slider-sub">Intimate pairs → large community</div>
+      <input type="range" min="0" max="10" value="5" id="s-size">
+    </div>
+
+    <div class="slider-group">
+      <div class="slider-label"><span>Time Horizon</span><span class="val" id="v-time">5</span></div>
+      <div class="slider-sub">One-off sprint → long-term practice</div>
+      <input type="range" min="0" max="10" value="5" id="s-time">
+    </div>
+
+    <h2 style="margin-top:1rem">Focus Areas</h2>
+    <div class="toggle-row" id="focus-toggles">
+      <button class="toggle-btn active" data-focus="art">Art + Code</button>
+      <button class="toggle-btn active" data-focus="tools">Tool Building</button>
+      <button class="toggle-btn" data-focus="education">Education</button>
+      <button class="toggle-btn" data-focus="governance">Governance</button>
+      <button class="toggle-btn active" data-focus="wellbeing">Wellbeing</button>
+      <button class="toggle-btn" data-focus="research">Research</button>
+      <button class="toggle-btn" data-focus="storytelling">Storytelling</button>
+      <button class="toggle-btn" data-focus="infra">Infrastructure</button>
+    </div>
+
+    <div class="radar-wrap"><canvas id="radar" width="300" height="300"></canvas></div>
+
+    <div class="btn-row">
+      <button class="btn btn-generate" onclick="generate()">Generate Ideas</button>
+      <button class="btn btn-random" onclick="randomize()">Randomize</button>
+      <button class="btn btn-clear" onclick="clearCards()">Clear</button>
+    </div>
+  </aside>
+
+  <main class="cards-area">
+    <h2>Generated Ideas</h2>
+    <div class="counter" id="counter"></div>
+    <div class="cards-grid" id="cards-grid">
+      <div class="empty-state">
+        <div class="icon">&#10024;</div>
+        <p>Adjust sliders & hit Generate — or just hit Randomize</p>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+// ── Slider wiring ───────────────────────────────────
+const dims = ['inperson','digital','semantic','values','chaos','structure','size','time'];
+dims.forEach(d => {
+  const s = document.getElementById('s-'+d);
+  const v = document.getElementById('v-'+d);
+  s.addEventListener('input', () => { v.textContent = s.value; drawRadar(); });
+});
+
+// ── Toggle buttons ──────────────────────────────────
+document.querySelectorAll('.toggle-btn').forEach(b => {
+  b.addEventListener('click', () => b.classList.toggle('active'));
+});
+
+function getActiveFocuses() {
+  return [...document.querySelectorAll('.toggle-btn.active')].map(b => b.dataset.focus);
+}
+function getSliders() {
+  const o = {};
+  dims.forEach(d => o[d] = +document.getElementById('s-'+d).value);
+  return o;
+}
+
+// ── Radar chart ─────────────────────────────────────
+const canvas = document.getElementById('radar');
+const ctx = canvas.getContext('2d');
+function drawRadar() {
+  const W = 300, C = W/2, R = W*0.38;
+  ctx.clearRect(0,0,W,W);
+  const vals = dims.map(d => +document.getElementById('s-'+d).value);
+  const n = dims.length;
+  const labels = ['In-Person','Digital','Semantic','Values','Chaos','Structure','Size','Time'];
+
+  // grid
+  for (let ring = 1; ring <= 5; ring++) {
+    ctx.beginPath();
+    for (let i = 0; i <= n; i++) {
+      const a = (Math.PI*2/n)*i - Math.PI/2;
+      const r = R*(ring/5);
+      const x = C + r*Math.cos(a), y = C + r*Math.sin(a);
+      i === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+    ctx.stroke();
+  }
+  // axes
+  for (let i = 0; i < n; i++) {
+    const a = (Math.PI*2/n)*i - Math.PI/2;
+    ctx.beginPath();
+    ctx.moveTo(C,C);
+    ctx.lineTo(C+R*Math.cos(a), C+R*Math.sin(a));
+    ctx.strokeStyle = 'rgba(255,255,255,0.1)';
+    ctx.stroke();
+    // label
+    const lr = R+18;
+    ctx.fillStyle = '#888';
+    ctx.font = '9px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(labels[i], C+lr*Math.cos(a), C+lr*Math.sin(a)+3);
+  }
+  // data
+  ctx.beginPath();
+  vals.forEach((v, i) => {
+    const a = (Math.PI*2/n)*i - Math.PI/2;
+    const r = R*(v/10);
+    const x = C+r*Math.cos(a), y = C+r*Math.sin(a);
+    i === 0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+  });
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(108,92,231,0.25)';
+  ctx.fill();
+  ctx.strokeStyle = '#6c5ce7';
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  // dots
+  vals.forEach((v, i) => {
+    const a = (Math.PI*2/n)*i - Math.PI/2;
+    const r = R*(v/10);
+    ctx.beginPath();
+    ctx.arc(C+r*Math.cos(a), C+r*Math.sin(a), 4, 0, Math.PI*2);
+    ctx.fillStyle = '#6c5ce7';
+    ctx.fill();
+  });
+}
+drawRadar();
+
+// ── Idea Database ───────────────────────────────────
+const IDEAS = {
+  inperson: [
+    { t: "Weekend Vibe Jam", d: "48-hour in-person hackathon where pairs build one feature together using only voice-to-code AI tools. No keyboards for the first hour — just whiteboard vibes.", tags: ["hackathon","pairing"], color: "purple" },
+    { t: "Walk & Code Retreat", d: "Forest retreat where morning walks generate ideas captured via voice memos, then afternoons translate those ideas into working prototypes.", tags: ["retreat","nature"], color: "teal" },
+    { t: "Living Room Demos", d: "Monthly rotating house-show for code — each host picks a theme, 5 people demo something they built, followed by collaborative remixing.", tags: ["demo","intimate"], color: "pink" },
+    { t: "Silent Co-Working Ritual", d: "Weekly 3-hour silent working sessions in a shared space. Start with a 5-min intention round, end with 10-min show & tell. No talking in between.", tags: ["focus","ritual"], color: "gold" },
+    { t: "Code Kitchen", d: "Cook a meal together, then code together. The recipe becomes the metaphor for the architecture. Pair the chef with the coder.", tags: ["food","metaphor"], color: "purple" },
+    { t: "Analog Prototyping Day", d: "Spend a full day building software concepts with paper, cardboard, and markers before touching any code. Present physical prototypes.", tags: ["tangible","design"], color: "teal" },
+    { t: "City-as-IDE Walk", d: "Walk through a neighborhood treating urban patterns as code patterns. Document 'functions' you find in architecture, then implement them.", tags: ["urban","exploration"], color: "pink" },
+  ],
+  digital: [
+    { t: "Async Codebase DJ Sets", d: "Each week someone 'remixes' another member's repo — fork it, riff on it, push a PR that takes it somewhere unexpected. Review is a group listening session.", tags: ["async","remix"], color: "teal" },
+    { t: "Shared Cursor Sessions", d: "Drop-in virtual sessions where everyone codes in the same file simultaneously. Like Google Docs but for vibe coding. Chaos is the feature.", tags: ["realtime","chaos"], color: "purple" },
+    { t: "Prompt Chain Relay", d: "Pass a project through 5 people — each person can only interact with AI for 30 minutes, then passes it on. See what emerges from the chain.", tags: ["relay","AI"], color: "pink" },
+    { t: "Digital Garden Network", d: "Interconnected personal wikis where members cross-link concepts. A shared graph of ideas that grows organically across the group.", tags: ["wiki","garden"], color: "gold" },
+    { t: "Livestream Pair Programming", d: "Weekly public Twitch-style streams where two members vibe-code together. Audience votes on direction via chat polls.", tags: ["streaming","community"], color: "teal" },
+    { t: "Bot-Mediated Standups", d: "A custom bot pairs random members daily for 15-min async voice message exchanges about what they're building. Cross-pollination engine.", tags: ["bot","async"], color: "purple" },
+  ],
+  semantic: [
+    { t: "Shared Glossary Sprints", d: "Bi-weekly sessions to define and debate key terms: what does 'vibe' mean in code? Build a living dictionary that evolves with the group.", tags: ["language","definition"], color: "gold" },
+    { t: "Concept Mapping Jams", d: "Collaborative sessions building visual concept maps of how different ideas, tools, and values connect. The map IS the project.", tags: ["mapping","visual"], color: "purple" },
+    { t: "Translation Challenges", d: "Take a concept from one domain (music, cooking, ecology) and translate it into code. Best translation wins. Group votes on fidelity vs creativity.", tags: ["translation","cross-domain"], color: "teal" },
+    { t: "Ontology Workshops", d: "Design the data model for 'collaboration' itself — what are the entities, relationships, and verbs? Build a shared schema for how the group thinks.", tags: ["ontology","modeling"], color: "pink" },
+    { t: "Metaphor Mining", d: "Each member brings a metaphor from their life that describes how they code. Group synthesizes these into a shared poetic framework.", tags: ["metaphor","poetry"], color: "gold" },
+  ],
+  values: [
+    { t: "Values Auction", d: "Give everyone 100 tokens. Auction off group values: openness, speed, craft, inclusion, fun, rigor. Where the tokens land defines priorities.", tags: ["game","priorities"], color: "pink" },
+    { t: "Ethical Code Reviews", d: "Monthly reviews focused not on code quality but on ethical implications. Who benefits? Who's excluded? What does this normalize?", tags: ["ethics","review"], color: "gold" },
+    { t: "Open Source Everything Week", d: "One week where every member open-sources something they've been hoarding. Notes, half-baked tools, failed experiments. Vulnerability as practice.", tags: ["openness","vulnerability"], color: "teal" },
+    { t: "Sustainability Sprints", d: "Build tools that reduce energy use, screen time, or digital waste. Compete on who can make the most impactful tool with the least code.", tags: ["sustainability","minimal"], color: "purple" },
+    { t: "Care Infrastructure", d: "Build the internal tools for group wellbeing — check-in bots, burnout detectors, gratitude channels. The group's first product is caring for itself.", tags: ["wellbeing","infra"], color: "pink" },
+    { t: "Manifesto Jam", d: "Collaboratively write and design a living manifesto. Revisit it quarterly. Let it contradict itself. Ship it as a website that evolves.", tags: ["manifesto","identity"], color: "gold" },
+  ],
+  chaos: [
+    { t: "Random Stack Roulette", d: "Spin a wheel of technologies nobody knows. Build something in 4 hours. The constraint IS the creativity. Celebrate spectacular failures.", tags: ["roulette","learning"], color: "purple" },
+    { t: "Exquisite Corpse Code", d: "Each person writes one function without seeing the others. Stitch them together. Debug as a group. The bugs are features.", tags: ["surrealism","game"], color: "pink" },
+    { t: "Dream-Driven Development", d: "Keep a dream journal for a week. On Friday, pick the weirdest dream and build an app inspired by it. Present with dramatic readings.", tags: ["dreams","art"], color: "teal" },
+    { t: "Constraint Cards", d: "Draw 3 random constraint cards before each session: 'no variables', 'only emojis in comments', 'must include sound'. Obey them all.", tags: ["constraints","play"], color: "gold" },
+    { t: "Bug Bash Karaoke", d: "Fix bugs while explaining your thought process — but you must sing your explanations. Judged on fix quality AND vocal performance.", tags: ["music","debugging"], color: "pink" },
+  ],
+  structure: [
+    { t: "Rotating Facilitator Guild", d: "Different person leads each session with their own format. Build a library of facilitation patterns. Rate and remix the best ones.", tags: ["facilitation","rotation"], color: "gold" },
+    { t: "Season-Based Roadmap", d: "Work in 3-month 'seasons' with themes. Spring: new beginnings. Summer: intensity. Fall: harvest/ship. Winter: reflect & rest.", tags: ["seasons","rhythm"], color: "teal" },
+    { t: "Role Poker", d: "Shuffle roles monthly: architect, provocateur, documentarian, connector, critic. Everyone must play every role over the year.", tags: ["roles","game"], color: "purple" },
+    { t: "Retrospective Rituals", d: "End each cycle with a structured retro using a unique format: fishbowl, timeline, constellation, or sailboat. Rotate the format.", tags: ["retro","reflection"], color: "pink" },
+    { t: "Decision Records as Code", d: "Every group decision gets an ADR (Architecture Decision Record). Store them in a repo. PRs to change decisions require group review.", tags: ["governance","docs"], color: "gold" },
+  ],
+  size: [
+    { t: "Pair Rotations", d: "Algorithmic pair matching — every week you're paired with someone new. After full rotation, publish a 'collaboration compatibility matrix'.", tags: ["pairing","algorithm"], color: "teal" },
+    { t: "Nested Circles", d: "Core circle of 5, inner circle of 15, outer circle of 50+. Each layer has different commitments, access, and rituals. Information flows outward.", tags: ["circles","governance"], color: "gold" },
+    { t: "Solo → Ensemble Pipeline", d: "Start projects solo, then duet, then quartet, then full group. Each stage adds people and changes the project's nature.", tags: ["scaling","growth"], color: "purple" },
+    { t: "Open Mic for Outsiders", d: "Monthly session where non-members present their weird projects. Best ones get invited to collaborate. Fresh blood keeps the vibe alive.", tags: ["community","openness"], color: "pink" },
+  ],
+  time: [
+    { t: "100-Day Build Challenge", d: "Each member commits to building something for 100 days straight. Daily check-ins. The rhythm becomes the community.", tags: ["challenge","daily"], color: "purple" },
+    { t: "Time Capsule Repos", d: "Write code today that's meant to be opened and run in 1 year. Include a README letter to your future self. Review last year's capsule together.", tags: ["future","reflection"], color: "teal" },
+    { t: "Flash Mobs (Code Edition)", d: "Surprise 1-hour sessions announced 30 minutes before. Show up or don't. Urgency creates energy. Ship something tiny.", tags: ["spontaneous","energy"], color: "pink" },
+    { t: "Decade Project", d: "Choose one ambitious project the group will build over 10 years. Membership changes. The project is the ship of Theseus.", tags: ["long-term","legacy"], color: "gold" },
+    { t: "Speed & Slow Tracks", d: "Run two parallel tracks: a fast lane (ship weekly) and a slow lane (ship yearly). Members can switch tracks each quarter.", tags: ["pace","choice"], color: "purple" },
+  ]
+};
+
+// Cross-cutting ideas based on focus areas
+const FOCUS_IDEAS = {
+  art: [
+    { t: "Generative Art Collective", d: "Monthly prompt: create code that produces visual art. Gallery show at end of quarter — projectors, prints, installations. Sell as NFTs or prints to fund the group.", tags: ["art","generative"], color: "pink" },
+    { t: "Synesthesia Coding", d: "Build tools that translate code into music, color, or texture. Each function has a sound. Debugging becomes listening.", tags: ["art","senses"], color: "purple" },
+  ],
+  tools: [
+    { t: "Internal Tool Forge", d: "Dedicate 20% of group time to building tools for the group itself. Scheduling, voting, project tracking — all custom-built, all open source.", tags: ["tools","meta"], color: "teal" },
+    { t: "AI Prompt Library", d: "Collaboratively build and curate a shared library of coding prompts, system prompts, and AI workflows. Rate, fork, and remix each other's prompts.", tags: ["AI","prompts"], color: "gold" },
+  ],
+  education: [
+    { t: "Teach What You Learned Yesterday", d: "Lightning talks with a twist: you can only teach something you learned in the last 48 hours. Keeps content fresh and vulnerable.", tags: ["teaching","learning"], color: "gold" },
+    { t: "Apprenticeship Pairs", d: "Senior members take on apprentices for a month. Not mentoring — actual pair work on real projects. Knowledge transfer through doing.", tags: ["mentorship","craft"], color: "teal" },
+  ],
+  governance: [
+    { t: "Liquid Democracy for Features", d: "Members can vote directly or delegate votes to trusted others. Use this for all group decisions. Build the voting tool yourselves.", tags: ["democracy","governance"], color: "gold" },
+    { t: "Consent-Based Decision Making", d: "No majority votes. Proposals pass unless someone has a reasoned objection. Train the group in sociocratic methods.", tags: ["consent","sociocracy"], color: "pink" },
+  ],
+  wellbeing: [
+    { t: "Energy Check-In Protocol", d: "Start every session with a 1-10 energy check. If group average is below 5, switch to low-energy activities. Respect the collective battery.", tags: ["energy","care"], color: "pink" },
+    { t: "Digital Sabbath", d: "One weekend per month: no screens, no code. Meet in person for walks, meals, games. The non-coding time makes the coding time better.", tags: ["rest","balance"], color: "teal" },
+  ],
+  research: [
+    { t: "Paper Reading Club", d: "Monthly deep-dive into an academic paper. One person presents, group discusses, then builds a proof-of-concept implementation together.", tags: ["academic","learning"], color: "gold" },
+    { t: "Hypothesis-Driven Hacking", d: "Frame every project as an experiment. State hypothesis, build minimum test, measure results. Publish findings in a group journal.", tags: ["science","rigor"], color: "teal" },
+  ],
+  storytelling: [
+    { t: "Build Logs as Literature", d: "Write build logs that are genuinely good to read — narrative arcs, characters, tension. The documentation IS the creative output.", tags: ["writing","docs"], color: "pink" },
+    { t: "Project Origin Stories", d: "Record video origin stories for every project: what sparked it, the first commit, the first failure. Build an oral history archive.", tags: ["video","history"], color: "purple" },
+  ],
+  infra: [
+    { t: "Shared Dev Environment", d: "Build and maintain a shared cloud dev environment. One command to spin up. Everyone's tools, everyone's config, nobody's friction.", tags: ["devops","cloud"], color: "teal" },
+    { t: "Group API Layer", d: "Build a shared API that all group projects can use. Auth, storage, realtime — the plumbing that lets individual projects interop.", tags: ["API","platform"], color: "gold" },
+  ]
+};
+
+// ── Generation Logic ────────────────────────────────
+let cardCount = 0;
+
+function pickRandom(arr, n) {
+  const shuffled = [...arr].sort(() => Math.random() - 0.5);
+  return shuffled.slice(0, n);
+}
+
+function weightedPick(category, sliderVal) {
+  const pool = IDEAS[category] || [];
+  if (pool.length === 0) return [];
+  // Higher slider = more ideas from this category
+  const count = Math.max(0, Math.round(sliderVal / 3));
+  return pickRandom(pool, Math.min(count, pool.length));
+}
+
+function generate() {
+  const s = getSliders();
+  const focuses = getActiveFocuses();
+  let ideas = [];
+
+  // Pull from dimension pools weighted by slider values
+  dims.forEach(d => {
+    ideas.push(...weightedPick(d, s[d]));
+  });
+
+  // Pull from focus areas
+  focuses.forEach(f => {
+    if (FOCUS_IDEAS[f]) {
+      const intensity = (s.chaos + s.semantic) / 20; // 0-1
+      if (Math.random() < 0.5 + intensity * 0.5) {
+        ideas.push(...pickRandom(FOCUS_IDEAS[f], 1));
+      }
+    }
+  });
+
+  // Dedupe by title
+  const seen = new Set();
+  ideas = ideas.filter(i => { if (seen.has(i.t)) return false; seen.add(i.t); return true; });
+
+  // Ensure at least 3 ideas
+  if (ideas.length < 3) {
+    const allIdeas = Object.values(IDEAS).flat().concat(Object.values(FOCUS_IDEAS).flat());
+    while (ideas.length < 3) {
+      const pick = allIdeas[Math.floor(Math.random() * allIdeas.length)];
+      if (!seen.has(pick.t)) { ideas.push(pick); seen.add(pick.t); }
+    }
+  }
+
+  renderCards(ideas);
+}
+
+function randomize() {
+  // Randomize all sliders
+  dims.forEach(d => {
+    const val = Math.floor(Math.random() * 11);
+    document.getElementById('s-'+d).value = val;
+    document.getElementById('v-'+d).textContent = val;
+  });
+  // Randomize toggles
+  document.querySelectorAll('.toggle-btn').forEach(b => {
+    b.classList.toggle('active', Math.random() > 0.4);
+  });
+  drawRadar();
+  generate();
+}
+
+function clearCards() {
+  document.getElementById('cards-grid').innerHTML = `
+    <div class="empty-state">
+      <div class="icon">&#10024;</div>
+      <p>Adjust sliders & hit Generate — or just hit Randomize</p>
+    </div>`;
+  cardCount = 0;
+  document.getElementById('counter').textContent = '';
+}
+
+function renderCards(ideas) {
+  const grid = document.getElementById('cards-grid');
+  grid.innerHTML = '';
+  cardCount = ideas.length;
+  document.getElementById('counter').textContent = `${cardCount} ideas generated`;
+
+  ideas.forEach((idea, i) => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.dataset.color = idea.color;
+    card.style.animationDelay = `${i * 0.06}s`;
+    card.innerHTML = `
+      <button class="dismiss" onclick="this.parentElement.remove(); cardCount--; document.getElementById('counter').textContent=cardCount+' ideas generated';">&times;</button>
+      <span class="card-tag">${idea.tags[0]}</span>
+      <h3>${idea.t}</h3>
+      <p>${idea.d}</p>
+      <div class="card-meta">${idea.tags.map(t => `<span>${t}</span>`).join('')}</div>
+    `;
+    grid.appendChild(card);
+  });
+}
+
+// ── Init: auto-generate on first load ───────────────
+randomize();
+</script>
+</body>
+</html>

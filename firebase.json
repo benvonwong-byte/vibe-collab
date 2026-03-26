@@ -1,0 +1,7 @@
+{
+  "hosting": {
+    "site": "vibe-collab",
+    "public": ".",
+    "ignore": ["firebase.json", ".firebaserc"]
+  }
+}
